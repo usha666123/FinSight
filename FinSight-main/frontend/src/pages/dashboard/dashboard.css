@@ -1,0 +1,556 @@
+/* ═══════════════════════════════════════════════════
+   dashboard.css
+   Dashboard page + Stats + Charts +
+   RecentTransactionsTable (with expandable rows)
+   ═══════════════════════════════════════════════════ */
+
+/* ── Page Layout ── */
+.fs-dash {
+  padding: 88px 36px 80px;
+  max-width: 1400px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+/* ══════════════════════════════════════════
+   GUARD STATES (loading / expired session)
+   ══════════════════════════════════════════ */
+.fs-guard {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  font-size: 15px;
+  letter-spacing: 0.02em;
+}
+.fs-guard--loading { color: var(--text-secondary); }
+.fs-guard--error   { color: var(--red); }
+
+/* ══════════════════════════════════════════
+   GREETING
+   ══════════════════════════════════════════ */
+.fs-greeting { padding-bottom: 4px; }
+
+.fs-greeting__title {
+  font-size: clamp(22px, 2.8vw, 30px);
+  font-weight: 500;
+  color: var(--text-primary);
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  margin-bottom: 6px;
+}
+
+.fs-greeting__sub {
+  font-size: 14px;
+  color: var(--text-secondary);
+  font-weight: 400;
+}
+
+/* ══════════════════════════════════════════
+   STATS
+   ══════════════════════════════════════════ */
+.fs-stats { width: 100%; }
+
+.fs-stats-msg {
+  font-size: 14px;
+  padding: 20px 0;
+  text-align: center;
+}
+.fs-stats-msg--loading { color: var(--text-secondary); }
+.fs-stats-msg--error   { color: var(--red); }
+
+.fs-stat-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+
+/* ── Stat Card ── */
+.fs-stat-card {
+  padding: 24px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  position: relative;
+  overflow: hidden;
+  transition: transform var(--transition), box-shadow var(--transition);
+}
+
+.fs-stat-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-hover);
+}
+
+.fs-stat-card__icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 4px;
+}
+
+.fs-icon--red    { background: var(--red-dim);   color: var(--red); }
+.fs-icon--green  { background: var(--green-dim);  color: var(--green); }
+.fs-icon--yellow { background: var(--gold-dim);   color: var(--gold); }
+
+.fs-stat-card__label {
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.fs-stat-card__value {
+  font-size: clamp(22px, 2.5vw, 28px);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  font-family: var(--font-mono);
+}
+.fs-stat-card__value--red   { color: var(--red); }
+.fs-stat-card__value--green { color: var(--green); }
+.fs-stat-card__value--gold  { color: var(--gold); }
+
+/* ── Badge ── */
+.fs-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 100px;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  width: fit-content;
+}
+.fs-badge--red    { background: var(--red-dim);   color: var(--red); }
+.fs-badge--green  { background: var(--green-dim);  color: var(--green); }
+.fs-badge--yellow { background: var(--gold-dim);   color: var(--gold); }
+
+/* ══════════════════════════════════════════
+   CHART GRID
+   ══════════════════════════════════════════ */
+.fs-chart-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+/* ── Chart Card (glass wrapper) ── */
+.fs-chart-card {
+  padding: 24px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  /* Fix Recharts zero-dimension flash */
+  min-height: 360px;
+}
+
+.fs-chart-card__title {
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--text-primary);
+  letter-spacing: -0.01em;
+}
+
+.fs-chart-card__sub {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.fs-tx__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+/* ── Spending Trend Chart ── */
+.fs-trend__wrap {
+  width: 100%;
+  flex: 1;
+  min-height: 0;
+}
+
+.fs-trend__inner {
+  width: 100%;
+  height: 220px;
+  min-height: 220px; /* prevents Recharts -1 warning */
+}
+
+/* ── Category Legend ── */
+.fs-legend {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  margin-top: 4px;
+  max-height: 200px;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+.fs-legend__item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 10px;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: background var(--transition);
+  border: 1px solid transparent;
+}
+.fs-legend__item:hover { background: rgba(255,255,255,0.04); }
+.fs-legend__item--active {
+  background: rgba(224,198,0,0.06);
+  border-color: rgba(224,198,0,0.18);
+}
+
+.fs-legend__dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.fs-legend__name {
+  font-size: 13px;
+  color: var(--text-primary);
+  font-weight: 400;
+  flex: 1;
+}
+
+.fs-legend__pct {
+  font-size: 11.5px;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* ── Selected category callout ── */
+.fs-sel {
+  background: rgba(224,198,0,0.06);
+  border: 1px solid rgba(224,198,0,0.22);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+  margin-top: 4px;
+}
+
+.fs-sel__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+
+.fs-sel__lbl {
+  font-size: 10.5px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  margin-bottom: 3px;
+}
+
+.fs-sel__val {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.fs-sel__right { text-align: right; }
+
+.fs-sel__amt {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--gold);
+  font-variant-numeric: tabular-nums;
+  font-family: var(--font-mono);
+}
+
+.fs-sel__pct {
+  font-size: 12px;
+  color: var(--text-secondary);
+  margin-bottom: 10px;
+}
+
+.fs-sel__clear {
+  font-size: 12px;
+  color: var(--text-muted);
+  cursor: pointer;
+  background: none;
+  border: 1px solid rgba(255,255,255,0.10);
+  border-radius: 6px;
+  padding: 4px 10px;
+  font-family: var(--font-sans);
+  transition: color var(--transition), border-color var(--transition);
+}
+.fs-sel__clear:hover {
+  color: var(--red);
+  border-color: rgba(248,113,113,0.35);
+}
+
+/* ── Recharts Tooltip ── */
+.fs-tooltip {
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  font-size: 13px;
+  background: rgba(14,16,13,0.96) !important;
+  border: 1px solid rgba(255,255,255,0.10) !important;
+  backdrop-filter: blur(12px);
+  box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+}
+
+.fs-tooltip__label {
+  font-size: 11.5px;
+  color: var(--text-secondary);
+  margin-bottom: 5px;
+  letter-spacing: 0.04em;
+}
+
+.fs-tooltip__gold { color: var(--gold);  font-weight: 700; font-size: 15px; }
+.fs-tooltip__red  { color: var(--red);   font-weight: 700; font-size: 15px; }
+.fs-tooltip__sub  { font-size: 11.5px;   color: var(--text-muted); margin-top: 3px; }
+
+/* ══════════════════════════════════════════
+   SKELETON LOADER
+   ══════════════════════════════════════════ */
+.fs-sk {
+  background: linear-gradient(
+    90deg,
+    rgba(255,255,255,0.04) 0%,
+    rgba(255,255,255,0.09) 50%,
+    rgba(255,255,255,0.04) 100%
+  );
+  background-size: 200% 100%;
+  animation: fs-shimmer 1.6s infinite;
+  border-radius: 4px;
+}
+.fs-sk-h14  { height: 14px; }
+.fs-sk-h44  { height: 44px; }
+.fs-sk-h220 { height: 220px; }
+.fs-sk-w50  { width: 50%; }
+.fs-sk-w40  { width: 40%; }
+.fs-sk-flex { flex: 1; width: 100%; }
+
+@keyframes fs-shimmer {
+  0%   { background-position: -200% 0; }
+  100% { background-position:  200% 0; }
+}
+
+/* ══════════════════════════════════════════
+   RECENT TRANSACTIONS TABLE
+   (fs-glass + fs-tx classes on the wrapper)
+   ══════════════════════════════════════════ */
+.fs-tx {
+  padding: 24px 22px;
+}
+
+.fs-tx__title {
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--text-primary);
+  letter-spacing: -0.01em;
+}
+
+.fs-tx__more {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--gold);
+  cursor: pointer;
+  opacity: 0.8;
+  background: none;
+  border: none;
+  font-family: var(--font-sans);
+  transition: opacity var(--transition);
+  white-space: nowrap;
+  padding: 0;
+}
+.fs-tx__more:hover { opacity: 1; }
+
+.fs-tx__error {
+  font-size: 13px;
+  color: var(--red);
+  margin: 8px 0 4px;
+}
+
+/* ── Table ── */
+.fs-tx__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+  margin-top: 14px;
+}
+
+.fs-tx__table thead tr {
+  border-bottom: 1px solid rgba(255,255,255,0.07);
+}
+
+.fs-tx__table th {
+  padding: 10px 14px;
+  text-align: left;
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.fs-tx__table th.r,
+.fs-tx__table td.r { text-align: right; }
+
+.fs-tx__table tbody tr {
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+  transition: background var(--transition);
+}
+.fs-tx__table tbody tr:last-child { border-bottom: none; }
+.fs-tx__table tbody tr:hover { background: rgba(255,255,255,0.025); }
+
+.fs-tx__table td {
+  padding: 12px 14px;
+  color: var(--text-secondary);
+  vertical-align: middle;
+}
+
+.fs-tx__table td.white { color: var(--text-primary); }
+
+/* ── Transaction Type Badge ── */
+.fs-tx-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 100px;
+  font-size: 11px;
+  font-weight: 500;
+  white-space: nowrap;
+  line-height: 1.4;
+}
+.fs-tx-badge--income { background: var(--green-dim); color: var(--green); }
+.fs-tx-badge--pay    { background: var(--red-dim);   color: var(--red); }
+
+/* ── Amount colours ── */
+.fs-tx-pos {
+  color: var(--green) !important;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  font-family: var(--font-mono);
+}
+.fs-tx-neg {
+  color: var(--red) !important;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  font-family: var(--font-mono);
+}
+
+/* ── Empty state ── */
+.fs-empty {
+  text-align: center;
+  color: var(--text-muted);
+  padding: 36px;
+  font-size: 13.5px;
+}
+
+/* ══════════════════════════════════════════
+   EXPANDABLE ROW — Receipt / Bill Items
+   ══════════════════════════════════════════ */
+
+/* The expand row TR should not inherit the normal row hover */
+.fs-tx__table tbody tr.expand-row:hover {
+  background: transparent !important;
+}
+
+.tx-expand-inner {
+  margin-left: 28px;
+  margin-top: 2px;
+  margin-bottom: 4px;
+  border-left: 2px solid rgba(224,198,0,0.22);
+  padding: 10px 0 10px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.tx-expand-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.tx-expand-cat {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  flex: 1;
+  min-width: 0;
+}
+
+.tx-expand-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: 100px;
+  font-size: 10.5px;
+  font-weight: 500;
+  background: rgba(224,198,0,0.10);
+  color: var(--gold);
+  border: 1px solid rgba(224,198,0,0.20);
+  width: fit-content;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+}
+
+.tx-expand-names {
+  font-size: 12px;
+  color: var(--text-secondary);
+  line-height: 1.5;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tx-expand-amount {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--red);
+  min-width: 72px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  font-family: var(--font-mono);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* ── Chevron colour override for dashboard (indigo → gold) ── */
+.fs-tx__table td span[style*="color: rgb(99, 102, 241)"],
+.fs-tx__table td span[style*="color:#6366f1"] {
+  color: var(--gold) !important;
+}
+
+/* ══════════════════════════════════════════
+   RESPONSIVE
+   ══════════════════════════════════════════ */
+@media (max-width: 1100px) {
+  .fs-chart-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 900px) {
+  .fs-dash { padding: 80px 16px 80px; gap: 20px; }
+  .fs-stat-row { grid-template-columns: 1fr; gap: 14px; }
+  .fs-chart-card { min-height: auto; }
+}
+
+@media (max-width: 600px) {
+  .fs-tx__table th,
+  .fs-tx__table td { padding: 10px 10px; font-size: 12.5px; }
+  .tx-expand-inner { margin-left: 10px; }
+  .fs-stat-card { padding: 18px 16px; }
+}
