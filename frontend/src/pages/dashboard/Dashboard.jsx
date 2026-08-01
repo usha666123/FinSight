@@ -62,9 +62,9 @@ function Dashboard() {
 
       {/* Recent Transactions */}
       <RecentTransactionsTable filterCategory={selectedCategory} />
-      <ChatBox selectedCategory={selectedCategory}
+      {/* <ChatBox selectedCategory={selectedCategory}
         month={month}
-        year={year} />
+        year={year} /> */}
     </div>
   );
 }
