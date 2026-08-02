@@ -2,6 +2,7 @@
 
 FinSight is a full-stack personal finance application designed to help users manage expenses, monitor spending habits, and stay on top of financial obligations. The project combines a React-based frontend with an Express backend and database-backed APIs for authentication, transactions, reminders, notifications, and split expenses.
 
+
 ## ✨ What FinSight does
 
 FinSight provides a practical finance workspace with:
